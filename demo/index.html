@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>asbCinema · 手动对齐演示</title>
+<style>
+*{box-sizing:border-box}body{background:#0b1018;color:#f3f6fc;margin:0;font:16px/1.7 "Microsoft YaHei",sans-serif}
+main{margin:5vh 468px 0 4vw;max-width:1050px}h1{font-size:clamp(22px,2.5vw,36px);margin:0 0 14px}
+p{color:#afc0d7;margin:12px 0}b{color:#8ddcc3}
+video{width:100%;border-radius:15px;display:block;background:#121e30;max-height:54vh}
+button{background:#8ddcc3;color:#0b1924;padding:10px 14px;border-radius:8px;border:0;font:inherit;font-weight:bold;cursor:pointer}
+@media(max-width:830px){main{margin:4vw}}
+</style></head>
+<body><main>
+<b>asbCinema　 /　离线练习</b>
+<h1>让字幕跟随正片进度</h1>
+<div id="dv-web-player">
+<video src="clock.webm" controls muted preload="auto" playsinline></video>
+<label style="display:flex;gap:12px;margin-top:12px">模拟正片进度 <input style="flex:1" aria-label="Seek" type="range" min="0" max="100" value="0" step="any" aria-valuetext="00:00" disabled><output>00:00</output></label></div>
+<p>演示中正片比画面计时晚开始 3 秒。点击下方按钮，画面停在第 12 秒，模拟进度条显示第 9 秒。</p>
+<button id="jump">暂停在第 12 秒</button>
+<p>保持<b>自动对齐</b>开启，稍等片刻应显示第三句“你的蓝色雨伞呢？”。关闭后字幕消失，重新开启后恢复。手动偏移保持零。</p>
+<p>面板收起后点击 CC 恢复。请勿在此演示页重复启动浏览器扩展。</p>
+</main>
+<script>
+const v=document.querySelector('video');
+const progress=document.querySelector('input');
+function change(){
+ const t=Math.max(0,v.currentTime-3),str='00:'+String(Math.floor(t)).padStart(2,'0');
+ progress.value=t/24*100;progress.setAttribute('aria-valuetext',str);
+ document.querySelector('output').textContent=str;
+}
+v.addEventListener('timeupdate',change);v.addEventListener('seeked',change);
+document.querySelector('#jump').onclick=()=>{v.pause();v.currentTime=12;change()};
+</script>
+<script src="sample.js"></script>
+<script src="../timing.js"></script>
+<script src="../formats.js"></script>
+<script src="../progress.js"></script>
+<script src="../cinema.js"></script>
+<script src="../viewer.js"></script>
+</body></html>

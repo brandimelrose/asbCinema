@@ -1,0 +1,113 @@
+--- a/common/app/components/SubtitlePlayer.tsx
++++ b/common/app/components/SubtitlePlayer.tsx
+@@ -235,6 +235,7 @@
+     highlightedJumpToSubtitleIndex?: number;
+     currentSubtitleIndexes: ReadonlySet<number>;
+     onClickSubtitle: (index: number) => void;
++    onAlignSubtitle: (index: number) => void;
+     onCopySubtitle: (event: React.MouseEvent<HTMLButtonElement, MouseEvent>, index: number) => void;
+     onMouseOver: (e: React.MouseEvent) => void;
+     onMouseOut: (e: React.MouseEvent) => void;
+@@ -513,29 +514,47 @@
+ });
+ 
+ const renderSubtitleRow = (index: number, subtitle: DisplaySubtitleModel, context: SubtitleRowContext) => (
+-    <SubtitleRowCells
+-        index={index}
+-        subtitle={subtitle}
+-        selectionState={selectionStateForIndex(
+-            index,
+-            context.selectedSubtitleIndexes,
+-            context.highlightedJumpToSubtitleIndex
+-        )}
+-        disabled={!!context.disabledSubtitleTracks[subtitle.track]}
+-        compressed={context.compressed}
+-        showCopyButton={context.showCopyButton}
+-        timestampDisplay={context.timestampDisplay}
+-        tokenAnnotationConfig={context.dictionaryTracks[subtitle.track]?.dictionaryTokenAnnotationConfig.subtitlePlayer}
+-        rendered={renderRichTextForSubtitle(
+-            context.richTextWindowRef.current,
+-            subtitle,
+-            'subtitlePlayer',
+-            context.dictionaryTracks
+-        )}
+-        onCopySubtitle={context.onCopySubtitle}
+-        onMouseOver={context.onMouseOver}
+-        onMouseOut={context.onMouseOut}
+-    />
++    <>
++        <TableCell padding="none">
++            <button
++                type="button"
++                title="全片对齐到当前播放时间"
++                style={{ color: 'inherit', background: 'transparent', cursor: 'pointer', whiteSpace: 'nowrap',
++                    border: '1px solid currentColor', borderRadius: 6, padding: '4px 8px' }}
++                onMouseDown={(event) => event.stopPropagation()}
++                onPointerDown={(event) => event.stopPropagation()}
++                onClick={(event) => {
++                    event.stopPropagation();
++                    context.onAlignSubtitle(index);
++                }}
++            >
++                对齐
++            </button>
++        </TableCell>
++        <SubtitleRowCells
++            index={index}
++            subtitle={subtitle}
++            selectionState={selectionStateForIndex(
++                index,
++                context.selectedSubtitleIndexes,
++                context.highlightedJumpToSubtitleIndex
++            )}
++            disabled={!!context.disabledSubtitleTracks[subtitle.track]}
++            compressed={context.compressed}
++            showCopyButton={context.showCopyButton}
++            timestampDisplay={context.timestampDisplay}
++            tokenAnnotationConfig={context.dictionaryTracks[subtitle.track]?.dictionaryTokenAnnotationConfig.subtitlePlayer}
++            rendered={renderRichTextForSubtitle(
++                context.richTextWindowRef.current,
++                subtitle,
++                'subtitlePlayer',
++                context.dictionaryTracks
++            )}
++            onCopySubtitle={context.onCopySubtitle}
++            onMouseOver={context.onMouseOver}
++            onMouseOut={context.onMouseOut}
++        />
++    </>
+ );
+ 
+ const computeSubtitleItemKey = (_index: number, subtitle: DisplaySubtitleModel) => subtitleKey(subtitle);
+@@ -1379,6 +1398,15 @@
+         );
+     }, [mineCard, keyBinder, disableKeyEvents, disableMiningBinds]);
+ 
++    // asbCinema, 2026-12-17. Recompute an absolute offset, including after repeated sync.
++    const handleAlignSubtitle = useCallback((index: number) => {
++        const line = subtitleListRef.current?.[index];
++        if (!line) return;
++        const currentMs = clockRef.current.time({ maxMs: lengthRef.current });
++        const offset = Math.round(currentMs - line.originalStart);
++        if (Number.isFinite(offset)) onOffsetChange(offset);
++    }, [onOffsetChange]);
++
+     const handleClick = useCallback((index: number) => {
+         const currentSubtitles = subtitleListRef.current;
+         if (!currentSubtitles) {
+@@ -1541,6 +1569,7 @@
+             highlightedJumpToSubtitleIndex,
+             currentSubtitleIndexes,
+             onClickSubtitle: handleClick,
++            onAlignSubtitle: handleAlignSubtitle,
+             onCopySubtitle: handleCopy,
+             onMouseOver,
+             onMouseOut,
+@@ -1558,6 +1587,7 @@
+             highlightedJumpToSubtitleIndex,
+             currentSubtitleIndexes,
+             handleClick,
++            handleAlignSubtitle,
+             handleCopy,
+             onMouseOver,
+             onMouseOut,

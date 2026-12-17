@@ -1,0 +1,31 @@
+{
+  "manifest_version": 3,
+  "name": "asbCinema · 外挂字幕",
+  "version": "1.0.0",
+  "description": "外挂字幕、分集记忆、整季匹配和在线直载。Alt+P 单独暂停字幕。",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "storage"
+  ],
+  "action": {
+    "default_title": "打开或收起字幕面板"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "options.html",
+  "optional_host_permissions": [
+    "https://*.assrt.net/*",
+    "https://api.subdl.com/*",
+    "https://dl.subdl.com/*",
+    "https://www.amazon.com/*",
+    "https://www.primevideo.com/*",
+    "https://primevideo.com/*",
+    "https://www.youtube.com/*",
+    "https://www.netflix.com/*",
+    "https://www.disneyplus.com/*",
+    "https://v3-cinemeta.strem.io/*",
+    "https://opensubtitles-v3.strem.io/*"
+  ]
+}
